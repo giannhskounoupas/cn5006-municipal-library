@@ -60,6 +60,7 @@ class Rbac
 
         if ($roleId === ROLE_MEMBER) {
             return array_merge($common, [
+                ['label' => 'Κατάλογος Βιβλίων', 'url' => BASE_PATH . '/member_catalog.php'],
                 ['label' => 'Οι Κρατήσεις μου', 'url' => BASE_PATH . '/member_reservations.php'],
                 ['label' => 'Οι Δανεισμοί μου', 'url' => BASE_PATH . '/member_loans.php'],
             ]);

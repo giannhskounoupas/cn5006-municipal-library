@@ -185,4 +185,31 @@ class Auth
         $this->startSession();
         return isset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role_id']);
     }
+
+    /**
+     * Επιστρέφει το ID του συνδεδεμένου χρήστη ή 0.
+     */
+    public function getUserId(): int
+    {
+        $this->startSession();
+        return (int) ($_SESSION['user_id'] ?? 0);
+    }
+
+    /**
+     * Επιστρέφει το role_id του συνδεδεμένου χρήστη ή 0.
+     */
+    public function getRoleId(): int
+    {
+        $this->startSession();
+        return (int) ($_SESSION['role_id'] ?? 0);
+    }
+
+    /**
+     * Επιστρέφει το username του συνδεδεμένου χρήστη ή κενό string.
+     */
+    public function getUsername(): string
+    {
+        $this->startSession();
+        return (string) ($_SESSION['username'] ?? '');
+    }
 }

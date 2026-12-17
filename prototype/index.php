@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/classes/Database.php';
 require_once __DIR__ . '/classes/Auth.php';
+require_once __DIR__ . '/classes/Rbac.php';
 
 $auth = new Auth(Database::getConnection());
 $pageTitle = 'Δημοτική Βιβλιοθήκη — Αρχική';

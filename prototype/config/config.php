@@ -15,5 +15,9 @@ define('REG_CODE_LIBRARIAN', 'LIBR2026');
 define('ROLE_MEMBER', 1);
 define('ROLE_LIBRARIAN', 2);
 
-// Βασικό URL path (προσαρμόζεις αν τρέχει σε υποφάκελο)
-define('BASE_PATH', '/prototype');
+// Βασικό URL path: /prototype σε XAMPP, κενό στο php -S από τον φάκελο prototype
+$scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+define(
+    'BASE_PATH',
+    str_starts_with($scriptName, '/prototype') ? '/prototype' : ''
+);

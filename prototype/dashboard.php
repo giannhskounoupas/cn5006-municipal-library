@@ -35,10 +35,20 @@ require_once __DIR__ . '/includes/header.php';
     <section class="card dashboard-content">
         <h1>Καλώς ήρθατε, <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?></h1>
         <p><strong>Ρόλος:</strong> <?= htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8') ?></p>
-        <p>
-            Αυτός είναι ο βασικός σκελετός του dashboard. Οι επιμέρους λειτουργίες διαχείρισης
-            καταλόγου, κρατήσεων και δανεισμών θα προστεθούν στο Β' Μέρος.
-        </p>
+        <?php if ($roleId === ROLE_MEMBER): ?>
+            <p>Από το μενού μπορείτε να δείτε τον κατάλογο, να κάνετε κράτηση και να παρακολουθείτε δανεισμούς.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-touch" href="<?= BASE_PATH ?>/member_catalog.php">Κατάλογος βιβλίων</a>
+                <a class="btn btn-outline btn-touch" href="<?= BASE_PATH ?>/member_reservations.php">Κρατήσεις</a>
+                <a class="btn btn-outline btn-touch" href="<?= BASE_PATH ?>/member_loans.php">Δανεισμοί</a>
+            </div>
+        <?php elseif ($roleId === ROLE_LIBRARIAN): ?>
+            <p>Διαχειριστείτε τον κατάλογο βιβλίων και καταχωρήστε δανεισμούς/επιστροφές βάσει κρατήσεων.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-touch" href="<?= BASE_PATH ?>/librarian_books.php">Διαχείριση βιβλίων</a>
+                <a class="btn btn-outline btn-touch" href="<?= BASE_PATH ?>/librarian_loans.php">Δανεισμοί &amp; κρατήσεις</a>
+            </div>
+        <?php endif; ?>
     </section>
 </div>
 

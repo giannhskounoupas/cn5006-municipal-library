@@ -92,4 +92,41 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    const bookForm = document.getElementById("bookForm");
+    if (bookForm) {
+        bookForm.addEventListener("submit", (e) => {
+            const errors = [];
+            const title = document.getElementById("title")?.value.trim() || "";
+            const author = document.getElementById("author")?.value.trim() || "";
+            const isbn = document.getElementById("isbn")?.value.trim() || "";
+            const copyCode = document.getElementById("copy_code")?.value.trim() || "";
+            const yearRaw = document.getElementById("publication_year")?.value.trim() || "";
+
+            if (title === "") {
+                errors.push("Ο τίτλος είναι υποχρεωτικός.");
+            }
+            if (author === "") {
+                errors.push("Ο συγγραφέας είναι υποχρεωτικός.");
+            }
+            if (isbn === "") {
+                errors.push("Το ISBN είναι υποχρεωτικό.");
+            }
+            if (copyCode === "") {
+                errors.push("Ο κωδικός αντιτύπου είναι υποχρεωτικός.");
+            }
+            if (yearRaw !== "") {
+                const year = Number(yearRaw);
+                const maxYear = new Date().getFullYear() + 1;
+                if (!Number.isInteger(year) || year < 1000 || year > maxYear) {
+                    errors.push("Το έτος έκδοσης δεν είναι έγκυρο.");
+                }
+            }
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                showErrors(document.getElementById("jsBookErrors"), errors);
+            }
+        });
+    }
 });

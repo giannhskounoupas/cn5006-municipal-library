@@ -1,10 +1,17 @@
-CREATE DATABASE IF NOT EXISTS municipal_library_db
+-- CN5006 — Δημοτική Βιβλιοθήκη (Μέρος Β')
+-- Αυτοτελές export: δημιουργεί βάση, πίνακες, ρόλους και δείγματα βιβλίων.
+-- Οι χρήστες δημιουργούνται μέσω της φόρμας εγγραφής της εφαρμογής
+-- (κωδικοί ρόλου: MEMB2026 για μέλος, LIBR2026 για βιβλιοθηκονόμο).
+
+DROP DATABASE IF EXISTS municipal_library_db;
+
+CREATE DATABASE municipal_library_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
 USE municipal_library_db;
 
--- 1. Πίνακας Ρόλων
+-- 1. Πίνακας Ρόλων (RBAC)
 CREATE TABLE roles (
     role_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     role_name VARCHAR(30) NOT NULL UNIQUE,
@@ -25,7 +32,7 @@ CREATE TABLE users (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- 3. Πίνακας Βιβλίων (κάθε εγγραφή αντιστοιχεί σε ένα αντίτυπο)
+-- 3. Πίνακας Βιβλίων (κάθε εγγραφή = ένα φυσικό αντίτυπο)
 CREATE TABLE books (
     book_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
@@ -39,6 +46,8 @@ CREATE TABLE books (
 ) ENGINE=InnoDB;
 
 -- 4. Πίνακας Κρατήσεων
+-- status: active → fulfilled (όταν γίνει δανεισμός) | cancelled | expired
+-- expires_at: προθεσμία κράτησης (προεπιλογή εφαρμογής: +3 ημέρες)
 CREATE TABLE reservations (
     reservation_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -57,6 +66,8 @@ CREATE TABLE reservations (
 ) ENGINE=InnoDB;
 
 -- 5. Πίνακας Δανεισμών
+-- Δημιουργείται από ενεργή κράτηση· επιστροφή → is_available = 1 στο books
+-- due_at: προθεσμία επιστροφής (προεπιλογή εφαρμογής: +14 ημέρες)
 CREATE TABLE loans (
     loan_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -80,13 +91,25 @@ CREATE TABLE loans (
         ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- Αρχικοί Ρόλοι
+-- Αρχικοί ρόλοι
 INSERT INTO roles (role_id, role_name, description) VALUES
 (1, 'member', 'Μέλος δημοτικής βιβλιοθήκης'),
 (2, 'librarian', 'Βιβλιοθηκονόμος δημοτικής βιβλιοθήκης');
 
--- Ενδεικτικά αντίτυπα βιβλίων (για το Β' Μέρος)
+-- Demo χρήστες (μόνο για τοπικές δοκιμές — όχι πραγματικοί κωδικοί παραγωγής)
+-- member@library.local / Member123!
+-- librarian@library.local / Librarian123!
+INSERT INTO users (username, email, password_hash, role_id) VALUES
+('demo_member', 'member@library.local', '$2y$10$HkcK8Orhe5y5S1CkDIZHaO..9PhTOizm/3BViFN5bL08qG6ouPdcS', 1),
+('demo_librarian', 'librarian@library.local', '$2y$10$9U6MYUUDr0IjBdWJYXx5QOMdvhFy/G5FBAF7B5n58DjkjGF4Y9aN6', 2);
+
+-- Δείγματα αντιτύπων για δοκιμές Μέρος Β'
 INSERT INTO books (title, author, isbn, copy_code, publication_year, category, is_available) VALUES
 ('Clean Code', 'Robert C. Martin', '9780132350884', 'LIB-CC-001', 2008, 'Πληροφορική', 1),
 ('Clean Code', 'Robert C. Martin', '9780132350884', 'LIB-CC-002', 2008, 'Πληροφορική', 1),
-('Database System Concepts', 'Abraham Silberschatz', '9780078022159', 'LIB-DB-001', 2019, 'Βάσεις Δεδομένων', 1);
+('Database System Concepts', 'Abraham Silberschatz', '9780078022159', 'LIB-DB-001', 2019, 'Βάσεις Δεδομένων', 1),
+('Introduction to Algorithms', 'Thomas H. Cormen', '9780262046305', 'LIB-ALG-001', 2022, 'Πληροφορική', 1),
+('Design Patterns', 'Erich Gamma', '9780201633610', 'LIB-DP-001', 1994, 'Πληροφορική', 1),
+('The Pragmatic Programmer', 'Andrew Hunt', '9780135957059', 'LIB-PP-001', 2019, 'Πληροφορική', 1),
+('Ελληνική Μυθολογία', 'Νίκος Τσιφόρος', '9789604612345', 'LIB-MYTH-001', 2015, 'Λογοτεχνία', 1),
+('Ιστορία της Τέχνης', 'E.H. Gombrich', '9780714832470', 'LIB-ART-001', 1995, 'Τέχνες', 1);

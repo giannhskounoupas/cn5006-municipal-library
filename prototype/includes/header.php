@@ -4,6 +4,10 @@ declare(strict_types=1);
 $pageTitle = $pageTitle ?? 'Δημοτική Βιβλιοθήκη';
 $includeMap = $includeMap ?? false;
 $isLoggedIn = isset($_SESSION['user_id']);
+$navRoleItems = [];
+if ($isLoggedIn && class_exists('Rbac') && isset($_SESSION['role_id'])) {
+    $navRoleItems = Rbac::getMenuForRole((int) $_SESSION['role_id']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="el">
@@ -38,7 +42,11 @@ $isLoggedIn = isset($_SESSION['user_id']);
         <nav class="main-nav" id="mainNav">
             <a href="<?= BASE_PATH ?>/index.php">Αρχική</a>
             <?php if ($isLoggedIn): ?>
-                <a href="<?= BASE_PATH ?>/dashboard.php">Dashboard</a>
+                <?php foreach ($navRoleItems as $navItem): ?>
+                    <a href="<?= htmlspecialchars($navItem['url'], ENT_QUOTES, 'UTF-8') ?>">
+                        <?= htmlspecialchars($navItem['label'], ENT_QUOTES, 'UTF-8') ?>
+                    </a>
+                <?php endforeach; ?>
                 <a class="btn btn-outline" href="<?= BASE_PATH ?>/logout.php">Αποσύνδεση</a>
             <?php else: ?>
                 <a class="btn btn-outline" href="<?= BASE_PATH ?>/login.php">Σύνδεση</a>
